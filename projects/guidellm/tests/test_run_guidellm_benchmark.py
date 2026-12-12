@@ -565,6 +565,30 @@ class TestReplicaCount:
         assert job_spec["completions"] == 3
         assert job_spec["parallelism"] == 3
 
+    def test_host_aliases_are_applied_to_both_job_types(self) -> None:
+        aliases = [
+            {
+                "ip": "172.30.3.46",
+                "hostnames": ["inference-gateway.apps.example.test"],
+            }
+        ]
+
+        for render in (
+            render_guidellm_shared_volume_job_from_parts,
+            render_guidellm_job_from_parts,
+        ):
+            manifest = render(
+                namespace="forge-llm-d",
+                name="guidellm-benchmark",
+                image="ghcr.io/vllm-project/guidellm:v0.8.1",
+                endpoint_url="https://inference-gateway.apps.example.test/llm-d",
+                timeout_seconds=3600,
+                guidellm_args=["--backend-type=openai_http"],
+                host_aliases=aliases,
+            )
+            pod_spec = manifest["spec"]["template"]["spec"]
+            assert pod_spec["hostAliases"] == aliases
+
     def test_single_replica_omits_indexed_mode(self) -> None:
         manifest = render_guidellm_shared_volume_job_from_parts(
             namespace="forge-llm-d",

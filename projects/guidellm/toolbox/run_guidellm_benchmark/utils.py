@@ -453,6 +453,7 @@ def render_guidellm_job_from_parts(
     api_key_secret: str = "",
     replica_count: int = 1,
     validate_backend: bool = True,
+    host_aliases: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Render a GuideLL-M job manifest from individual components.
 
@@ -493,6 +494,8 @@ def render_guidellm_job_from_parts(
     )
     manifest = yaml.safe_load(rendered_yaml)
     manifest["spec"]["activeDeadlineSeconds"] = timeout_seconds
+    if host_aliases:
+        manifest["spec"]["template"]["spec"]["hostAliases"] = host_aliases
     container = manifest["spec"]["template"]["spec"]["containers"][0]
 
     needs_shell = (
@@ -538,6 +541,7 @@ def render_guidellm_shared_volume_job_from_parts(
     api_key_secret: str = "",
     replica_count: int = 1,
     validate_backend: bool = True,
+    host_aliases: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Render a GuideLL-M job manifest with shared volume (main + sidecar containers).
 
@@ -576,6 +580,8 @@ def render_guidellm_shared_volume_job_from_parts(
     )
     manifest = yaml.safe_load(rendered_yaml)
     manifest["spec"]["activeDeadlineSeconds"] = timeout_seconds
+    if host_aliases:
+        manifest["spec"]["template"]["spec"]["hostAliases"] = host_aliases
 
     needs_shell = (
         config_content

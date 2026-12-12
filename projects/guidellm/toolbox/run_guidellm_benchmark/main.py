@@ -165,6 +165,7 @@ def run(
     replica_count: int = 1,
     validate_backend: bool = True,
     skip_from_postprocessing: bool = False,
+    host_aliases: list[dict[str, object]] | None = None,
 ) -> int:
     """
     Run the GuideLLM benchmark against a resolved endpoint.
@@ -203,6 +204,8 @@ def run(
         skip_from_postprocessing: Mark the results so that GuideLLM post-processing
             ignores them (e.g. a burn-in run that only primes the server). The
             results are still kept as artifacts.
+        host_aliases: Optional pod hostAliases entries, used when the endpoint
+            hostname must resolve to a different address inside the cluster.
     """
 
     if timeout <= 0:
@@ -410,6 +413,7 @@ def create_guidellm_resources_task(args, ctx):
                 api_key_secret=api_key_secret,
                 replica_count=args.replica_count,
                 validate_backend=args.validate_backend,
+                host_aliases=args.host_aliases,
             ),
         )
 
@@ -461,6 +465,7 @@ def create_guidellm_resources_task(args, ctx):
                 api_key_secret=api_key_secret,
                 replica_count=args.replica_count,
                 validate_backend=args.validate_backend,
+                host_aliases=args.host_aliases,
             ),
         )
 
