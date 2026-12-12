@@ -32,6 +32,7 @@ def run(
     max_tokens: int = 50,
     temperature: float = 0.7,
     api_key_file_path: str | None = None,
+    curl_connect_to: str | None = None,
 ) -> dict[str, object]:
     """
     Run the llm_d smoke request against a resolved endpoint using a pod.
@@ -50,6 +51,9 @@ def run(
         api_key_file_path: Path to a local file containing the API key/token.
             When set, a K8s Secret is created, mounted into the pod, and
             passed as a Bearer token in the curl request.
+        curl_connect_to: Optional curl --connect-to value
+            (HOST1:PORT1:HOST2:PORT2), used when the advertised endpoint
+            hostname is not the one the gateway listener serves.
     """
 
     context = execute_tasks(locals())
@@ -257,8 +261,14 @@ def execute_smoke_request(args, ctx):
 
         payload_json = shlex.quote(json.dumps(ctx.payload))
         url = shlex.quote(f"{args.endpoint_url}{args.endpoint_path}")
+        connect_to = (
+            f" --connect-to {shlex.quote(args.curl_connect_to)}"
+            if getattr(args, "curl_connect_to", None)
+            else ""
+        )
         script = (
             f"curl -k -sS --fail-with-body --max-time {args.request_timeout_seconds}"
+            f"{connect_to}"
             f" {url}"
             f" -H 'Content-Type: application/json'"
             f' -H "Authorization: Bearer $(cat {_API_KEY_MOUNT_PATH})"'
@@ -273,6 +283,11 @@ def execute_smoke_request(args, ctx):
             "--fail-with-body",
             "--max-time",
             str(args.request_timeout_seconds),
+            *(
+                ["--connect-to", args.curl_connect_to]
+                if getattr(args, "curl_connect_to", None)
+                else []
+            ),
             f"{args.endpoint_url}{args.endpoint_path}",
             "-H",
             "Content-Type: application/json",

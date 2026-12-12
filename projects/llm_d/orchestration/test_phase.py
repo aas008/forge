@@ -1092,6 +1092,7 @@ def run_smoke_request(*, endpoint_url: str) -> dict[str, object]:
         prompt=smoke_request["prompt"],
         max_tokens=smoke_request["max_tokens"],
         temperature=smoke_request["temperature"],
+        curl_connect_to=config.project.get_config("runtime.smoke_request_curl_connect_to"),
     )
 
 

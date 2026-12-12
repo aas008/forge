@@ -4,6 +4,7 @@ model_topology: null
 model_vllm_args: {}
 deployment_profile: approximate-prefix-cache
 smoke_request_key: default
+smoke_request_curl_connect_to: null
 benchmark_key: short
 job_name: null
 run_uuid: null # shared by all the tests of the job, generated when not set
